@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Daily Journal ♡</title>
+<meta name="theme-color" content="#f9faf5">
+<!-- Phone app (Add to Home Screen) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Journal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<script>
+  // Apply theme and text size before the page paints (no flash)
+  (function(){
+    var t = localStorage.getItem("myJournal.theme") || "auto";
+    if (t === "auto") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+    document.documentElement.dataset.size = localStorage.getItem("myJournal.size") || "m";
+  })();
+</script>
+<style>
+  /* Palette: light cream off-white, brown, periwinkle, warm medium yellow */
+  :root{
+    color-scheme:light;
+    --bg:#f9faf5; --card:#ffffff; --ink:#543526; --muted:#8a6e5e;
+    --accent:#526dea; --accent-soft:#e6ebfc; --yellow:#e6b222; --yellow-soft:#efdf99;
+    --line:#ebe4d4; --ok:#543526; --lit:#4f8a5b;
+  }
+  :root[data-theme=dark]{
+    color-scheme:dark;
+    --bg:#1c1916; --card:#26211d; --ink:#f0e6d8; --muted:#b3a291;
+    --accent:#93a5f7; --accent-soft:#2c3150; --yellow:#e6b222; --yellow-soft:#4a3e1a;
+    --line:#3a322b; --ok:#f0e6d8;
+  }
+  html{font-size:16px}
+  html[data-size=s]{font-size:14.5px}
+  html[data-size=l]{font-size:18px}
+  html[data-size=xl]{font-size:20px}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font:1rem/1.55 Georgia,"Times New Roman",serif;-webkit-text-size-adjust:100%}
+  .wrap{max-width:640px;margin:0 auto;padding:28px 18px 60px;
+    padding-top:max(28px, calc(env(safe-area-inset-top) + 14px));
+    padding-bottom:max(60px, calc(env(safe-area-inset-bottom) + 40px))}
+  header{text-align:center;margin-bottom:18px}
+  h1{font-weight:normal;font-size:2rem;margin:0;letter-spacing:.3px}
+  h1 .heart{color:var(--yellow)}
+  header{position:relative}
+  .quick{display:flex;justify-content:flex-end;gap:8px;margin:-6px 0 6px}
+  .quick button{height:34px;min-width:34px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+    cursor:pointer;font:600 .75rem system-ui,sans-serif;padding:0 10px;display:inline-flex;align-items:center;gap:2px}
+  #quickLang span{padding:3px 6px;border-radius:999px;color:var(--muted)}
+  html[lang=en] #quickLang .ql-en, html[lang=fil] #quickLang .ql-tl{background:var(--ink);color:var(--bg)}
+  #quickTheme{font-size:1rem;padding:0 9px}
+  .tic{margin-right:5px}
+  /* iPhone feel: no tap flash, no zoom on input focus, smooth momentum */
+  html{-webkit-tap-highlight-color:transparent}
+  textarea, input{font-size:max(16px, 1rem) !important}
+  button{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+  /* Phone: iOS-style bottom tab bar */
+  @media (max-width:700px){
+    header nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;gap:0;flex-wrap:nowrap;
+      background:color-mix(in srgb, var(--card) 88%, transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+      border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+    header nav.tabs button{flex:1;border:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:1px;
+      padding:4px 2px;font-size:.68rem;color:var(--muted);background:none}
+    header nav.tabs button .tic{font-size:1.35rem;margin:0;filter:grayscale(1);opacity:.6}
+    header nav.tabs button.on{background:none;color:var(--accent);border:none}
+    header nav.tabs button.on .tic{filter:none;opacity:1}
+    .wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+    .status{bottom:calc(80px + env(safe-area-inset-bottom))}
+    h1{font-size:1.7rem}
+  }
+  .sub{color:var(--muted);font-style:italic;margin:2px 0 0}
+  .sans{font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+  .datebar{display:flex;align-items:center;justify-content:center;gap:10px;margin:16px 0 6px;
+    font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:.9rem;color:var(--muted)}
+  .datebar button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1rem}
+  .datebar button:disabled{opacity:.35;cursor:default}
+  .datebar .label{min-width:210px;text-align:center;letter-spacing:.4px;text-transform:uppercase;font-size:.78rem}
+  .datebar input[type=date]{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+  .label{cursor:pointer}
+  .streak{text-align:center;font-family:system-ui,sans-serif;font-size:.8rem;color:var(--ink);min-height:1.2em}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px 14px;margin:14px 0;
+    box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .q{display:flex;gap:12px;align-items:baseline}
+  .num{font-family:system-ui,sans-serif;font-size:.75rem;color:var(--accent);font-weight:600;letter-spacing:1px}
+  .q h2{font-size:1.08rem;font-weight:normal;margin:0}
+  .hint{color:var(--muted);font-style:italic;font-size:.9rem;margin:2px 0 10px 30px}
+  textarea{width:100%;min-height:70px;height:70px;resize:vertical;border:none;border-top:1px dashed var(--line);
+    background:transparent;color:var(--ink);font:inherit;padding:10px 2px 2px;outline:none}
+  textarea::placeholder{color:var(--muted);opacity:.6}
+  .card:not(.bible) textarea:focus{background:linear-gradient(var(--yellow-soft),var(--yellow-soft)) bottom/100% 2px no-repeat}
+  .btn{display:inline-block;font-family:system-ui,sans-serif;font-size:.85rem;text-decoration:none;cursor:pointer;
+    background:var(--yellow);color:#3b2618;font-weight:600;border:none;border-radius:999px;padding:8px 16px;margin:6px 6px 6px 0}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn.small{padding:6px 12px;font-size:.8rem}
+  .btn.done{background:var(--ink);color:var(--bg)}
+  /* Reading panel */
+  .bible{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent)}
+  .bible h2{font-size:1.08rem;font-weight:normal;margin:0 0 4px}
+  .bible textarea{border-top-color:var(--line)}
+  .liturgic{font-style:italic;color:var(--muted);margin-bottom:6px}
+  details.reading{border-top:1px solid var(--line);padding:10px 0}
+  details summary{cursor:pointer;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details.reading summary{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+  details.reading summary::after, details.fold > summary::after{content:"＋";color:var(--accent);font-family:system-ui,sans-serif;margin-left:auto}
+  details.reading[open] summary::after, details.fold[open] > summary::after{content:"－"}
+  .rlabel{font-family:system-ui,sans-serif;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;color:var(--accent);font-weight:600}
+  .rref{display:block;color:var(--muted);font-size:.88rem;font-style:italic}
+  .rtext{white-space:pre-line;margin:8px 0 2px;font-size:1rem}
+  .refl{background:var(--bg);border-left:3px solid var(--yellow);border-radius:12px;padding:14px 16px;margin:12px 0 6px}
+  .refl h3{font-weight:normal;font-size:1.05rem;margin:4px 0 6px}
+  .refl p{margin:0 0 6px;white-space:pre-line}
+  .byline{color:var(--muted);font-style:italic;font-size:.85rem;margin-top:6px}
+  .linkbtn{background:none;border:none;padding:0;color:var(--accent);cursor:pointer;font:inherit;font-size:.9rem;text-decoration:underline}
+  .credit{font-family:system-ui,sans-serif;font-size:.7rem;color:var(--muted);margin-top:8px}
+  .credit a{color:var(--muted)}
+  details.fold{border-top:1px solid var(--line);padding:10px 0 4px;margin-top:10px}
+  details.fold > summary{display:flex;gap:8px;align-items:baseline}
+  .steps{margin:8px 0;padding-left:0;list-style:none;counter-reset:s}
+  .steps li{counter-increment:s;margin:6px 0;padding-left:28px;position:relative}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;
+    background:var(--accent-soft);color:var(--accent);font:600 .72rem/20px system-ui,sans-serif;text-align:center}
+  .smalllabel{font-family:system-ui,sans-serif;font-size:.72rem;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-top:10px}
+  /* Liturgical day band */
+  .litband{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--lit);border-radius:14px;
+    padding:12px 14px;margin:10px 0 4px}
+  .lit-top{display:flex;align-items:center;gap:8px;font-family:system-ui,sans-serif;font-size:.8rem;letter-spacing:.5px;flex-wrap:wrap}
+  .lit-top b{text-transform:uppercase;letter-spacing:1px}
+  .lit-dot{width:10px;height:10px;border-radius:50%;background:var(--lit);display:inline-block}
+  .lit-top .c{color:var(--muted)}
+  .lit-saints{margin:6px 0 0;font-size:.95rem}
+  .lit-season{color:var(--muted);font-size:.88rem;font-style:italic;margin:4px 0 0}
+  .lit-notes{margin:8px 0 0;padding:0;list-style:none}
+  .lit-notes li{background:var(--bg);border-radius:10px;padding:7px 10px;margin:6px 0;font-size:.9rem;display:flex;gap:8px}
+  .lit-virtue{margin-top:8px;font-size:.9rem}
+  .lit-virtue b{color:var(--accent);font-weight:normal}
+  .praylink{display:block;width:100%;text-align:center;margin:10px 0 0;font-family:system-ui,sans-serif;font-size:.85rem;
+    background:var(--accent-soft);color:var(--accent);border:none;border-radius:12px;padding:10px;cursor:pointer}
+  .nudge{background:var(--yellow-soft);border:1px solid var(--yellow);border-radius:14px;padding:12px 14px;margin:10px 0;
+    font-family:system-ui,sans-serif;font-size:.86rem}
+  .nudge .btn{margin:8px 6px 0 0}
+  .examen-head{font-family:system-ui,sans-serif;font-size:.8rem;color:var(--muted);text-align:center;margin:18px 6px 0}
+  .examen-head b{color:var(--ink);letter-spacing:1px;text-transform:uppercase;font-size:.75rem}
+  /* Pray tab */
+  .prayhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0}
+  .prayhead .d{font-family:system-ui,sans-serif;font-size:.78rem;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;font-family:system-ui,sans-serif;font-size:.8rem}
+  .seg button{background:var(--card);color:var(--muted);border:none;padding:6px 12px;cursor:pointer}
+  .seg button.on{background:var(--ink);color:var(--bg)}
+  .path .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:none;border-top:1px solid var(--line);
+    padding:11px 2px;color:var(--ink);font:inherit;cursor:pointer}
+  .path .row:first-of-type{border-top:none}
+  .path .tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;
+    font:700 .8rem system-ui,sans-serif;color:var(--bg)}
+  .path .row.on .tick{background:var(--yellow);border-color:var(--yellow);color:#3b2618}
+  .path .row .t{flex:1}
+  .path .row .m{font-family:system-ui,sans-serif;font-size:.75rem;color:var(--muted)}
+  .path h2, .sec h2{font-size:1.1rem;font-weight:normal;margin:0}
+  details.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0;padding:0}
+  details.sec > summary{display:flex;align-items:center;gap:10px;padding:14px 16px}
+  details.sec > summary .ic{font-size:1.2rem}
+  details.sec > summary .ti{flex:1}
+  details.sec > summary .ti small{display:block;font-family:system-ui,sans-serif;font-size:.72rem;color:var(--muted);letter-spacing:.4px}
+  details.sec > summary .ok{font:700 .75rem system-ui,sans-serif;color:#3b2618;background:var(--yellow);border-radius:999px;padding:2px 8px}
+  details.sec > .body{padding:0 16px 14px;border-top:1px dashed var(--line)}
+  .prayertext{white-space:pre-line;margin:10px 0;padding:12px 14px;background:var(--bg);border-radius:12px;font-size:1rem}
+  .intro{color:var(--muted);font-style:italic;font-size:.92rem;margin:10px 0}
+  .mlist{list-style:none;padding:0;margin:8px 0}
+  .mlist li{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+  .mlist li span{flex:1}
+  .guide{border:1px solid var(--accent);border-radius:14px;padding:14px;margin:12px 0;background:var(--card)}
+  .guide .prog{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:10px}
+  .guide .prog i{display:block;height:100%;background:var(--accent)}
+  .guide .gt{font-size:1.08rem;margin:0}
+  .guide .gn{color:var(--muted);font-style:italic;font-size:.88rem}
+  .guide .beads{display:flex;gap:6px;margin:10px 0 0;flex-wrap:wrap}
+  .guide .beads i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--accent)}
+  .guide .beads i.on{background:var(--accent)}
+  .guide .ctl{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .guide .ctl .next{flex:1;padding:12px;font-size:.95rem}
+  .guide .myst{font-size:1.15rem;text-align:center;margin:8px 0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .chip{font-family:system-ui,sans-serif;font-size:.82rem;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:999px;padding:7px 12px;cursor:pointer}
+  .chip.on{background:var(--yellow);border-color:var(--yellow);color:#3b2618}
+  .cq{margin:4px 0 10px 0;padding-left:18px}
+  .cq li{margin:3px 0;font-size:.95rem}
+  .cmd{margin:12px 0 2px;font-size:.98rem}
+  .topic .pl{font-family:system-ui,sans-serif;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;color:var(--accent)}
+  .topic h3{font-weight:normal;font-size:1.15rem;margin:4px 0 6px}
+  .topic p{margin:0 0 8px}
+  .note{font-family:system-ui,sans-serif;font-size:.75rem;color:var(--muted);margin-top:10px}
+  .note a{color:var(--muted)}
+  /* Past entries */
+  .month{font-family:system-ui,sans-serif;font-size:.78rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:22px 4px 8px}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;
+    display:flex;flex-direction:column;min-height:170px;transition:transform .15s,box-shadow .15s}
+  .tile:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.06)}
+  .tile .dn{font-size:2rem;line-height:1;color:var(--accent)}
+  .tile .wd{font-family:system-ui,sans-serif;font-size:.7rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+  .tile p{font-size:.88rem;margin:10px 0 8px;flex:1;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .tile .dots{display:flex;gap:4px;align-items:center;font-size:.75rem}
+  .tile .dot{width:7px;height:7px;border-radius:50%;background:var(--line)}
+  .tile .dot.on{background:var(--yellow)}
+  .pasttools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+  .pasttools input{flex:1;min-width:180px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+    padding:9px 14px;font:inherit;font-size:.95rem;outline:none}
+  .grace{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--yellow);border-radius:12px;padding:12px 14px;margin:10px 0;cursor:pointer}
+  .grace .d{font-family:system-ui,sans-serif;font-size:.72rem;letter-spacing:.5px;text-transform:uppercase;color:var(--accent)}
+  .grace p{margin:4px 0 0;white-space:pre-line}
+  mark{background:var(--yellow-soft);color:inherit;border-radius:3px}
+  /* Desktop: readings in a column on the right */
+  @media (min-width:1000px){
+    .wrap{max-width:1080px}
+    .today-grid{display:grid;grid-template-columns:minmax(0,640px) 340px;gap:28px;justify-content:center}
+    .today-side{align-self:start}
+    .bible{margin-top:14px;padding:14px 16px 12px}
+    .bible h2{font-size:.95rem}
+    .liturgic{font-size:.8rem}
+    .rlabel{font-size:.66rem}
+    .rref{font-size:.76rem}
+    .rtext{font-size:.9rem;line-height:1.6}
+    details.reading{padding:8px 0}
+    .refl{padding:10px 12px}
+    .refl h3{font-size:.9rem}
+    .refl p,.linkbtn{font-size:.88rem}
+    .byline{font-size:.75rem}
+    .bible textarea{font-size:.86rem;min-height:60px;height:60px}
+    #viewMore .card, #viewPray .narrow, #viewPast .narrow{max-width:640px;margin-left:auto;margin-right:auto}
+  }
+  .foot{text-align:center;color:var(--muted);font-style:italic;margin-top:26px}
+  .status{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);font-family:system-ui,sans-serif;
+    font-size:.78rem;color:var(--ink);background:var(--yellow-soft);border:1px solid var(--yellow);
+    padding:5px 12px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none}
+  .status.show{opacity:1}
+  nav.tabs{display:flex;justify-content:center;gap:6px;font-family:system-ui,sans-serif;font-size:.85rem;margin-top:14px;flex-wrap:wrap}
+  nav.tabs button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 14px;cursor:pointer}
+  nav.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .tools{font-family:system-ui,sans-serif;font-size:.85rem;color:var(--muted)}
+  .tools h3{font-size:.8rem;letter-spacing:1px;text-transform:uppercase;color:var(--ink);margin:0 0 8px}
+  .setrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="quick">
+      <button id="quickLang" aria-label="Switch language"><span class="ql-en">EN</span><span class="ql-tl">TL</span></button>
+      <button id="quickTheme" aria-label="Switch night or light mode"></button>
+    </div>
+    <h1><span data-i18n="title">Your daily journal</span> <span class="heart">♡</span></h1>
+    <p class="sub" data-i18n="sub">A moment with myself, and with Jesus.</p>
+    <nav class="tabs">
+      <button id="tabToday" class="on"><span class="tic">📝</span><span data-i18n="tabToday">Today</span></button>
+      <button id="tabPray"><span class="tic">🙏</span><span data-i18n="tabPray">Pray</span></button>
+      <button id="tabPast"><span class="tic">📚</span><span data-i18n="tabPast">Past entries</span></button>
+      <button id="tabMore"><span class="tic">⚙️</span><span data-i18n="tabMore">Settings</span></button>
+    </nav>
+  </header>
+
+  <!-- TODAY -->
+  <section id="viewToday">
+   <div class="today-grid">
+    <div class="today-main">
+    <div class="datebar">
+      <button id="prev" aria-label="Previous day">‹</button>
+      <span class="label" id="dateLabel" title="Pick a date"></span>
+      <input type="date" id="datePick">
+      <button id="next" aria-label="Next day">›</button>
+    </div>
+    <div class="streak" id="streak"></div>
+    <div class="nudge hidden" id="backupNudge">
+      <span data-i18n="nudge">💾 It's been a while since your last backup. Your journal is saved only on this phone, so download a copy to keep it safe.</span><br>
+      <button class="btn small" id="nudgeBackup" data-i18n="backupNow">Back up now</button><button class="btn ghost small" id="nudgeLater" data-i18n="later">Later</button>
+    </div>
+    <div id="litband"></div>
+    <div class="examen-head"><b data-i18n="examenTitle">🌙 Tonight's Examen</b><br><span id="examenSub"></span></div>
+    <div id="prompts"></div>
+    <div class="card">
+      <details class="fold" style="border-top:none;margin-top:0;padding-top:0">
+        <summary><span class="rlabel" id="contritionLabel">End with the Act of Contrition</span></summary>
+        <div class="prayertext" id="contritionText"></div>
+      </details>
+      <button class="btn small ghost" id="examenDone"></button>
+    </div>
+    </div>
+
+    <aside class="today-side">
+    <div class="card bible" id="bibleCard">
+      <h2 id="bibleTitle">📖 Today's Bible reading</h2>
+      <div class="liturgic" id="liturgic"></div>
+      <div id="readings"><p class="hint" style="margin:8px 0">Loading the readings…</p></div>
+      <div class="refl hidden" id="refl">
+        <div class="rlabel" data-i18n="shortRefl">A short reflection</div>
+        <h3 id="reflTitle"></h3>
+        <p id="reflShort"></p>
+        <p id="reflFull" class="hidden"></p>
+        <button class="linkbtn" id="reflMore">Read the full reflection</button>
+        <div class="byline" id="reflBy"></div>
+      </div>
+      <div class="credit">Scripture texts © Confraternity of Christian Doctrine, USCCB · via dailygospel.org ·
+        <a id="readingLink" target="_blank" rel="noopener" data-i18n="openUsccb">open on USCCB</a></div>
+      <div class="note hidden" id="readingsLangNote" data-i18n="readingsEnglish">Ang mga pagbasa ay nasa Ingles (opisyal na teksto ng USCCB).</div>
+      <div class="rlabel" style="margin-top:14px" data-i18n="stayed">What stayed with me</div>
+      <textarea data-key="gospel" data-i18n-ph="stayedPh" placeholder="A word or verse that stayed with me…"></textarea>
+      <details class="fold" id="lectio">
+        <summary><span class="rlabel" data-i18n="lectioTitle">🕯 Pray with this Gospel · Lectio Divina</span></summary>
+        <ol class="steps" id="lectioSteps"></ol>
+        <div class="smalllabel" data-i18n="saidJesus">What I said to Jesus</div>
+        <textarea data-key="lectio_pray" data-i18n-ph="lordPh" placeholder="Lord, …"></textarea>
+        <div class="smalllabel" data-i18n="oneThing">One thing I'll do today</div>
+        <textarea data-key="lectio_act" data-i18n-ph="todayWillPh" placeholder="Today I will…"></textarea>
+        <div class="note" data-i18n="lectioNote">Lectio Divina is the Church's ancient way of praying with Scripture (CCC 2708; Verbum Domini 87).</div>
+      </details>
+      <button class="btn small ghost" id="gospelDone"></button>
+    </div>
+    </aside>
+   </div>
+
+    <p class="foot"><span data-i18n="foot">A little reflection every day, a little closer to Jesus.</span> <span style="color:var(--yellow);font-style:normal">♥</span></p>
+  </section>
+
+  <!-- PRAY -->
+  <section id="viewPray" class="hidden">
+    <div class="narrow" id="prayRoot"></div>
+  </section>
+
+  <!-- PAST -->
+  <section id="viewPast" class="hidden">
+    <div class="narrow">
+      <div class="pasttools">
+        <input type="search" id="pastSearch" data-i18n-ph="searchPh" placeholder="Search my journal…" autocomplete="off">
+        <div class="seg"><button id="modeAll" class="on" data-i18n="allEntries">All entries</button><button id="modeGrace" data-i18n="graces">✨ Graces</button></div>
+      </div>
+    </div>
+    <div id="pastList"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="viewMore" class="hidden">
+    <div class="card tools">
+      <h3 data-i18n="appearance">Appearance</h3>
+      <div class="setrow"><span data-i18n="theme">Theme</span>
+        <div class="seg" id="setTheme"><button data-v="auto" data-i18n="auto">Auto</button><button data-v="light" data-i18n="light">☀️ Light</button><button data-v="dark" data-i18n="night">🌙 Night</button></div></div>
+      <div class="setrow"><span data-i18n="textSize">Text size</span>
+        <div class="seg" id="setSize"><button data-v="s">A−</button><button data-v="m">A</button><button data-v="l">A+</button><button data-v="xl">A++</button></div></div>
+      <div class="setrow"><span data-i18n="language">Language</span>
+        <div class="seg" id="setLang"><button data-v="en">English</button><button data-v="tl">Filipino</button></div></div>
+    </div>
+    <div class="card tools" id="installCard">
+      <h3 data-i18n="installTitle">📱 Put it on your iPhone</h3>
+      <ol class="steps" style="color:var(--ink)">
+        <li data-i18n="install1">Open this page in Safari.</li>
+        <li data-i18n="install2">Tap the Share button (the square with an arrow pointing up).</li>
+        <li data-i18n="install3">Scroll down and tap “Add to Home Screen”, then “Add”.</li>
+        <li data-i18n="install4">Open “Journal” from your home screen. It works like a real app, full screen and even offline.</li>
+      </ol>
+    </div>
+    <div class="card tools">
+      <h3 data-i18n="backup">Backup</h3>
+      <p style="margin-top:0" data-i18n="backupText">Your entries are saved only on this device, in this browser. Download a backup now and then so you never lose them.</p>
+      <button class="btn" id="exportBtn" data-i18n="downloadBackup">Download backup</button>
+      <label class="btn ghost"><span data-i18n="restore">Restore from backup</span><input type="file" id="importFile" accept=".json" hidden></label>
+      <p id="countInfo"></p>
+      <p id="lastBackupInfo"></p>
+    </div>
+    <div class="card tools">
+      <h3 data-i18n="aboutTitle">About the Catholic content</h3>
+      <p style="margin:0"><span data-i18n="about1">Readings follow the Church's Lectionary (USCCB). Prayers are the Church's traditional approved prayers. Teaching summaries point to the paragraph numbers of the</span>
+      <a href="https://www.vatican.va/archive/ENG0015/_INDEX.HTM" target="_blank" rel="noopener" style="color:var(--accent)" data-i18n="cccName">Catechism of the Catholic Church</a>
+      <span data-i18n="about2">so you can read the official text. Holy days, fasting and Simbang Gabi follow the norms of the Catholic Bishops' Conference of the Philippines. For questions about your own life and soul, talk to a priest or a spiritual director.</span></p>
+    </div>
+  </section>
+</div>
+<div class="status" id="status">Saved ✓</div>
+
+<script src="catholic.js"></script>
+<script>
+const PROMPTS = [
+  ["thankful",{en:"What am I thankful for today?",tl:"Ano ang ipinagpapasalamat ko ngayon?"},{en:"Notice the little blessings.",tl:"Pansinin ang maliliit na biyaya."}],
+  ["feeling",{en:"How am I feeling today?",tl:"Kumusta ang pakiramdam ko ngayon?"},{en:"What's on my mind or heart?",tl:"Ano ang nasa isip o puso ko?"}],
+  ["god",{en:"Where did I see God in my day?",tl:"Saan ko nakita ang Diyos ngayong araw?"},{en:"A blessing, answered prayer, or moment of grace.",tl:"Isang biyaya, sagot sa dasal, o sandali ng grasya."}],
+  ["learned",{en:"What did I learn today?",tl:"Ano ang natutunan ko ngayon?"},{en:"A lesson, realization, or something new.",tl:"Isang aral, napagtanto, o bagong bagay."}],
+  ["sorry",{en:"Where did I fall short today?",tl:"Saan ako nagkulang ngayon?"},{en:"Tell Jesus honestly, and ask for His mercy. No shame, He already knows and loves you.",tl:"Sabihin nang tapat kay Hesus at humingi ng Kanyang awa. Walang hiya, alam Niya at mahal ka Niya."}],
+  ["tomorrow",{en:"What am I looking forward to tomorrow?",tl:"Ano ang inaabangan ko bukas?"},{en:"Something to do, experience, or accomplish.",tl:"Isang bagay na gagawin, mararanasan, o matatapos."}],
+  ["prayer",{en:"A little prayer before I sleep.",tl:"Munting dasal bago matulog."},{en:"Anything you want to tell God tonight.",tl:"Anumang nais mong sabihin sa Diyos ngayong gabi."}]
+];
+const STORE = "myJournal.entries.v1";
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const fromKey = k => { const [y,m,d] = k.split("-").map(Number); return new Date(y,m-1,d); };
+const todayKey = () => keyOf(new Date());
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+let lang = localStorage.getItem("myJournal.lang") || "en";
+const T = o => (o && (o[lang] || o.en)) || "";
+const LOC = () => lang === "tl" ? "fil-PH" : undefined;
+
+// Every on-screen word, in English and Filipino
+const UI = {
+  examenTitle:{en:"🌙 Tonight's Examen",tl:"🌙 Examen ngayong gabi"},
+  title:{en:"Your daily journal",tl:"Ang aking talaarawan"},
+  sub:{en:"A moment with myself, and with Jesus.",tl:"Isang sandali para sa sarili, at kasama si Hesus."},
+  tabToday:{en:"Today",tl:"Ngayon"}, tabPray:{en:"Pray",tl:"Dasal"}, tabPast:{en:"Past entries",tl:"Nakaraan"}, tabMore:{en:"Settings",tl:"Settings"},
+  nudge:{en:"💾 It's been a while since your last backup. Your journal is saved only on this phone, so download a copy to keep it safe.",
+         tl:"💾 Matagal ka nang hindi nag-backup. Nasa phone lang na ito naka-save ang iyong talaarawan, kaya mag-download ng kopya para ligtas."},
+  backupNow:{en:"Back up now",tl:"Mag-backup ngayon"}, later:{en:"Later",tl:"Mamaya"},
+  shortRefl:{en:"A short reflection",tl:"Maikling pagninilay"},
+  readFull:{en:"Read the full reflection",tl:"Basahin ang buong pagninilay"}, showLess:{en:"Show less",tl:"Paikliin"},
+  openUsccb:{en:"open on USCCB",tl:"buksan sa USCCB"},
+  readingsEnglish:{en:"",tl:"Ang mga pagbasa ay nasa Ingles (opisyal na teksto ng USCCB)."},
+  stayed:{en:"What stayed with me",tl:"Ang tumatak sa akin"},
+  stayedPh:{en:"A word or verse that stayed with me…",tl:"Isang salita o talata na tumatak sa akin…"},
+  lectioTitle:{en:"🕯 Pray with this Gospel · Lectio Divina",tl:"🕯 Ipagdasal ang Ebanghelyong ito · Lectio Divina"},
+  saidJesus:{en:"What I said to Jesus",tl:"Ang sinabi ko kay Hesus"}, lordPh:{en:"Lord, …",tl:"Panginoon, …"},
+  oneThing:{en:"One thing I'll do today",tl:"Isang gagawin ko ngayon"}, todayWillPh:{en:"Today I will…",tl:"Ngayong araw, ako ay…"},
+  lectioNote:{en:"Lectio Divina is the Church's ancient way of praying with Scripture (CCC 2708; Verbum Domini 87).",
+              tl:"Ang Lectio Divina ay sinaunang paraan ng Simbahan sa pananalangin gamit ang Kasulatan (CCC 2708; Verbum Domini 87)."},
+  foot:{en:"A little reflection every day, a little closer to Jesus.",tl:"Kaunting pagninilay araw-araw, palapit nang palapit kay Hesus."},
+  searchPh:{en:"Search my journal…",tl:"Hanapin sa aking talaarawan…"},
+  allEntries:{en:"All entries",tl:"Lahat"}, graces:{en:"✨ Graces",tl:"✨ Mga Grasya"},
+  appearance:{en:"Appearance",tl:"Itsura"}, theme:{en:"Theme",tl:"Tema"}, auto:{en:"Auto",tl:"Auto"},
+  light:{en:"☀️ Light",tl:"☀️ Maliwanag"}, night:{en:"🌙 Night",tl:"🌙 Gabi"},
+  textSize:{en:"Text size",tl:"Laki ng letra"}, language:{en:"Language",tl:"Wika"},
+  installTitle:{en:"📱 Put it on your iPhone",tl:"📱 Ilagay sa iyong iPhone"},
+  install1:{en:"Open this page in Safari.",tl:"Buksan ang page na ito sa Safari."},
+  install2:{en:"Tap the Share button (the square with an arrow pointing up).",tl:"I-tap ang Share button (ang kahon na may arrow pataas)."},
+  install3:{en:"Scroll down and tap “Add to Home Screen”, then “Add”.",tl:"Mag-scroll pababa at i-tap ang “Add to Home Screen”, saka “Add”."},
+  install4:{en:"Open “Journal” from your home screen. It works like a real app, full screen and even offline.",
+            tl:"Buksan ang “Journal” sa iyong home screen. Parang totoong app ito, full screen at gumagana kahit offline."},
+  backup:{en:"Backup",tl:"Backup"},
+  backupText:{en:"Your entries are saved only on this device, in this browser. Download a backup now and then so you never lose them.",
+              tl:"Naka-save lang ang iyong mga entry sa device na ito. Mag-download ng backup paminsan-minsan para hindi mawala."},
+  downloadBackup:{en:"Download backup",tl:"I-download ang backup"}, restore:{en:"Restore from backup",tl:"Ibalik mula sa backup"},
+  aboutTitle:{en:"About the Catholic content",tl:"Tungkol sa nilalamang Katoliko"},
+  about1:{en:"Readings follow the Church's Lectionary (USCCB). Prayers are the Church's traditional approved prayers. Teaching summaries point to the paragraph numbers of the",
+          tl:"Ang mga pagbasa ay mula sa Leksyonaryo ng Simbahan (USCCB). Ang mga dasal ay ang tradisyonal at aprubadong panalangin ng Simbahan. Ang mga buod ng turo ay may numero ng talata ng"},
+  cccName:{en:"Catechism of the Catholic Church",tl:"Katesismo ng Simbahang Katolika"},
+  about2:{en:"so you can read the official text. Holy days, fasting and Simbang Gabi follow the norms of the Catholic Bishops' Conference of the Philippines. For questions about your own life and soul, talk to a priest or a spiritual director.",
+          tl:"para mabasa mo ang opisyal na teksto. Ang mga pistang pangilin, pag-aayuno at Simbang Gabi ay ayon sa alituntunin ng CBCP. Para sa mga tanong tungkol sa iyong buhay at kaluluwa, kausapin ang isang pari o spiritual director."},
+  saved:{en:"Saved ✓",tl:"Na-save ✓"},
+  todayReading:{en:"📖 Today's Bible reading",tl:"📖 Pagbasa ngayong araw"}, dayReading:{en:"📖 This day's Bible reading",tl:"📖 Pagbasa sa araw na ito"},
+  loading:{en:"Loading the readings…",tl:"Kinukuha ang mga pagbasa…"},
+  loadFail:{en:"Couldn't load the readings. Check your internet connection.",tl:"Hindi makuha ang mga pagbasa. Tingnan ang iyong internet."},
+  tryAgain:{en:"Try again",tl:"Subukan ulit"},
+  "First Reading":{en:"First Reading",tl:"Unang Pagbasa"}, "Responsorial Psalm":{en:"Responsorial Psalm",tl:"Salmong Tugunan"},
+  "Second Reading":{en:"Second Reading",tl:"Ikalawang Pagbasa"}, "Gospel":{en:"Gospel",tl:"Ebanghelyo"},
+  nothingFound:{en:"Nothing found for",tl:"Walang nakita para sa"},
+  gracesEmpty:{en:"Your answers to “Where did I see God in my day?” will gather here ✨",tl:"Dito titipunin ang mga sagot mo sa “Saan ko nakita ang Diyos ngayong araw?” ✨"},
+  noEntries:{en:"No entries yet. Your first one is waiting for you ♡",tl:"Wala pang entry. Naghihintay ang una mo ♡"},
+  gracesIntro:{en:"Every place you saw God. Look back and give thanks.",tl:"Lahat ng pagkakataong nakita mo ang Diyos. Balikan at magpasalamat."},
+  grace1:{en:"grace",tl:"grasya"}, graceN:{en:"graces",tl:"grasya"},
+  noBackup:{en:"No backup yet.",tl:"Wala pang backup."}, lastBackup:{en:"Last backup",tl:"Huling backup"},
+  openEntry:{en:"Open this entry",tl:"Buksan ang entry na ito"}
+};
+const U = k => T(UI[k]) || (UI[k] && UI[k].en) || k;
+function applyI18n(){
+  document.documentElement.lang = lang === "tl" ? "fil" : "en";
+  document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if (k === "readingsEnglish") return; el.textContent = U(k); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = U(el.dataset.i18nPh));
+  $("readingsLangNote").classList.toggle("hidden", lang !== "tl");
+  $("readingsLangNote").textContent = UI.readingsEnglish.tl;
+  if ($("reflMore")) $("reflMore").textContent = $("reflFull").classList.contains("hidden") ? U("readFull") : U("showLess");
+}
+
+let entries = {};
+try { entries = JSON.parse(localStorage.getItem(STORE)) || {}; } catch { entries = {}; }
+let current = todayKey();
+
+const persist = () => localStorage.setItem(STORE, JSON.stringify(entries));
+const hasContent = e => e && Object.entries(e).some(([k,v]) =>
+  k === "did" ? v && Object.values(v).some(Boolean) : k !== "updated" && String(v).trim());
+const did = (k, key = current) => !!(entries[key] && entries[key].did && entries[key].did[k]);
+
+let statusTimer;
+function flash(msg = U("saved")){
+  $("status").textContent = msg; $("status").classList.add("show");
+  clearTimeout(statusTimer); statusTimer = setTimeout(() => $("status").classList.remove("show"), 1200);
+}
+function setDid(k, val){
+  const e = entries[current] = entries[current] || {};
+  e.did = e.did || {};
+  if (val) e.did[k] = true; else delete e.did[k];
+  e.updated = new Date().toISOString();
+  if (!hasContent(e)) delete entries[current];
+  persist(); renderStreak(); renderDoneButtons();
+  if (!$("viewPray").classList.contains("hidden")) renderPray();
+  flash(val ? "Amen ♡" : U("saved"));
+}
+
+// ---------- Today: prompts (Examen) ----------
+function buildPrompts(){
+  $("prompts").innerHTML = PROMPTS.map(([k,q,h],i) => `
+    <div class="card">
+      <div class="q"><span class="num">${pad(i+1)}</span><h2>${T(q)}</h2></div>
+      <div class="hint">${T(h)}</div>
+      <textarea data-key="${k}" placeholder="${lang==="tl"?"Magsulat nang kaunti…":"Write a little…"}"></textarea>
+    </div>`).join("");
+  $("examenSub").textContent = lang === "tl"
+    ? "Ang pagsusuri ni San Ignacio tuwing gabi: magpasalamat, balikan ang araw, humingi ng tawad, at ihanda ang bukas."
+    : "St. Ignatius's nightly review: give thanks, look back on your day, ask forgiveness, and look ahead.";
+  $("contritionLabel").textContent = lang === "tl" ? "Tapusin sa Pagsisisi (Act of Contrition)" : "End with the Act of Contrition";
+  $("contritionText").textContent = T(PRAYERS.contrition);
+  $("lectioSteps").innerHTML = LECTIO.map(s => `<li><b style="font-weight:normal;color:var(--accent)">${T(s)}.</b> ${T(s.d)}</li>`).join("");
+}
+
+const areas = () => document.querySelectorAll("textarea[data-key]");
+function autoGrow(t){
+  if (!t.value) { t.style.height = ""; return; }
+  t.style.height = "auto"; t.style.height = Math.max(70, t.scrollHeight) + "px";
+}
+function dateLabel(d, isToday){
+  return (isToday ? (lang==="tl" ? "Ngayong araw · " : "Daily reflection · ") : "") +
+    d.toLocaleDateString(LOC(), { weekday: isToday ? undefined : "short", month:"long", day:"numeric", year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined });
+}
+
+function render(){
+  const d = fromKey(current);
+  const isToday = current === todayKey();
+  $("dateLabel").textContent = dateLabel(d, isToday);
+  $("next").disabled = isToday;
+  $("datePick").value = current; $("datePick").max = todayKey();
+  const e = entries[current] || {};
+  areas().forEach(t => { t.value = e[t.dataset.key] || ""; autoGrow(t); });
+  const yy = String(d.getFullYear()).slice(-2);
+  $("readingLink").href = `https://bible.usccb.org/bible/readings/${pad(d.getMonth()+1)}${pad(d.getDate())}${yy}.cfm`;
+  $("bibleTitle").textContent = U(isToday ? "todayReading" : "dayReading");
+  renderStreak(); renderDoneButtons(); renderBand(); renderNudge();
+  loadReadings(current);
+}
+function renderDoneButtons(){
+  const g = did("gospel"), x = did("examen");
+  $("gospelDone").textContent = g ? (lang==="tl"?"✓ Nabasa ko ang Ebanghelyo":"✓ I read today's Gospel") : (lang==="tl"?"Markahan: nabasa ko ang Ebanghelyo":"Mark: I read today's Gospel");
+  $("gospelDone").classList.toggle("done", g);
+  $("examenDone").textContent = x ? (lang==="tl"?"✓ Nadasal ko ang Examen":"✓ I prayed my Examen") : (lang==="tl"?"Markahan: nadasal ko ang Examen":"Mark: I prayed my Examen");
+  $("examenDone").classList.toggle("done", x);
+}
+$("gospelDone").onclick = () => setDid("gospel", !did("gospel"));
+$("examenDone").onclick = () => setDid("examen", !did("examen"));
+
+function renderStreak(){
+  let n = 0, d = new Date();
+  if (!hasContent(entries[keyOf(d)])) d.setDate(d.getDate()-1);
+  while (hasContent(entries[keyOf(d)])) { n++; d.setDate(d.getDate()-1); }
+  $("streak").textContent = n >= 2 ? (lang==="tl" ? `🌱 ${n} araw nang sunod-sunod` : `🌱 ${n} days in a row with Jesus`) : "";
+}
+
+// ---------- Liturgical band ----------
+function renderBand(){
+  const d = fromKey(current);
+  const cached = rcache[current] || {};
+  const L = liturgicalDay(d, cached.day || "");
+  const virtue = virtueFor(d);
+  const saints = (cached.saints || []).slice(0, 4);
+  document.documentElement.style.setProperty("--lit", COLORS[L.color]);
+  $("litband").innerHTML = `
+    <div class="litband">
+      <div class="lit-top"><span class="lit-dot"></span><b>${T(L.seasonText.name)}</b>
+        <span class="c">· ${lang==="tl"?"Kulay":"Color"}: ${T(COLOR_NAME[L.color])}</span></div>
+      ${saints.length ? `<div class="lit-saints">✨ ${saints.map(esc).join(" · ")}</div>` : ""}
+      <p class="lit-season">${T(L.seasonText)}</p>
+      ${L.notes.length ? `<ul class="lit-notes">${L.notes.map(n => `<li><span>${n.icon}</span><span>${T(n)}</span></li>`).join("")}</ul>` : ""}
+      <div class="lit-virtue">🌿 ${lang==="tl"?"Birtud ngayon":"Virtue for today"}: <b>${lang==="tl"?virtue.tl:virtue.en}</b> · ${T(virtue.p)}</div>
+      <button class="praylink" id="goPray">🙏 ${lang==="tl"?"Ang aking 5 minutong dasal ngayon →":"My 5-minute prayer for today →"}</button>
+    </div>`;
+  $("goPray").onclick = () => { show("Pray"); window.scrollTo(0,0); };
+}
+
+// ---------- Backup reminder ----------
+const DAY = 864e5;
+function renderNudge(){
+  const last = +localStorage.getItem("myJournal.lastBackup") || 0;
+  const snooze = +localStorage.getItem("myJournal.backupSnooze") || 0;
+  const n = Object.keys(entries).length;
+  $("backupNudge").classList.toggle("hidden", !(n >= 3 && Date.now() - last > 14*DAY && Date.now() > snooze));
+}
+$("nudgeLater").onclick = () => { localStorage.setItem("myJournal.backupSnooze", Date.now() + 3*DAY); renderNudge(); };
+$("nudgeBackup").onclick = () => $("exportBtn").click();
+
+// ---------- Saving text ----------
+let saveTimer;
+document.addEventListener("input", ev => {
+  const t = ev.target; if (!t.dataset || !t.dataset.key) return;
+  autoGrow(t);
+  entries[current] = entries[current] || {};
+  entries[current][t.dataset.key] = t.value;
+  entries[current].updated = new Date().toISOString();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    if (!hasContent(entries[current])) delete entries[current];
+    persist(); renderStreak(); flash();
+  }, 400);
+});
+
+function shift(days){ const d = fromKey(current); d.setDate(d.getDate()+days); if (keyOf(d) <= todayKey()) { current = keyOf(d); render(); } }
+$("prev").onclick = () => shift(-1);
+$("next").onclick = () => shift(1);
+$("dateLabel").onclick = () => { const p = $("datePick"); p.showPicker ? p.showPicker() : p.click(); };
+$("datePick").onchange = e => { if (e.target.value && e.target.value <= todayKey()) { current = e.target.value; render(); } };
+
+// ---------- Tabs ----------
+const TABS = ["Today","Pray","Past","More"];
+function show(which){
+  TABS.forEach(n => { $("view"+n).classList.toggle("hidden", n !== which); $("tab"+n).classList.toggle("on", n === which); });
+  if (which === "Past") renderPast();
+  if (which === "More") renderSettings();
+  if (which === "Today") render();
+  if (which === "Pray") renderPray(true);
+}
+TABS.forEach(n => $("tab"+n).onclick = () => show(n));
+
+// ---------- PRAY tab ----------
+let guide = null; // { kind, frames, i, set }
+const openSecs = new Set();
+function sec(id, icon, title, sub, done, body){
+  return `<details class="sec" id="sec-${id}" ${openSecs.has(id) ? "open" : ""}>
+    <summary><span class="ic">${icon}</span><span class="ti"><h2>${title}</h2><small>${sub}</small></span>${done ? `<span class="ok">✓</span>` : ""}</summary>
+    <div class="body">${body}</div></details>`;
+}
+const markBtn = (k, label) => `<button class="btn small ${did(k)?"done":""}" data-did="${k}">${did(k) ? "✓ " : ""}${label}</button>`;
+const ptext = key => `<div class="prayertext">${esc(T(PRAYERS[key]))}</div>`;
+
+function renderPray(fresh){
+  const d = fromKey(current), isToday = current === todayKey();
+  const L = liturgicalDay(d, (rcache[current] || {}).day || "");
+  const tl = lang === "tl";
+  if (fresh) {
+    openSecs.clear();
+    if (isToday) {
+      const h = new Date().getHours();
+      openSecs.add(h < 11 ? "morning" : h < 14 ? "noon" : h < 17 ? "mercy" : h < 20 ? "rosary" : "night");
+    }
+  } else {
+    document.querySelectorAll("details.sec").forEach(el => { const id = el.id.slice(4); el.open ? openSecs.add(id) : openSecs.delete(id); });
+  }
+  const gospelDone = did("gospel") || !!((entries[current]||{}).gospel||"").trim();
+  const setKey = ROSARY_DAYS[d.getDay()], set = MYSTERIES[setKey];
+  const topic = topicFor(d);
+  const lastConf = Object.keys(entries).filter(k => entries[k].did && entries[k].did.confession).sort().pop();
+  const confDays = lastConf ? Math.round((fromKey(todayKey()) - fromKey(lastConf)) / DAY) : null;
+  const noonKey = L.isEaster ? "reginaCaeli" : "angelus";
+  const ord = tl ? ["Unang","Ikalawang","Ikatlong","Ikaapat","Ikalimang"] : ["1st","2nd","3rd","4th","5th"];
+
+  $("prayRoot").innerHTML = `
+    <div class="prayhead">
+      <span class="d">${dateLabel(d, isToday)}</span>
+      <div class="seg" id="prayLang"><button data-v="en" class="${!tl?"on":""}">English</button><button data-v="tl" class="${tl?"on":""}">Tagalog</button></div>
+    </div>
+
+    <div class="card path">
+      <h2>${tl ? "Ang aking 5 minuto kasama si Hesus" : "My 5 minutes with Jesus"}</h2>
+      <p class="intro" style="margin:4px 0 6px">${tl ? "Kahit gaano ka ka-busy, sapat na ang tatlong ito para manatiling malapit sa Kanya." : "However busy the day, these three keep you close to Him."}</p>
+      <button class="row ${did("offering")?"on":""}" data-go="morning"><span class="tick">✓</span><span class="t">☀️ ${tl?"Pag-aalay sa umaga":"Morning Offering"}</span><span class="m">1 min</span></button>
+      <button class="row ${gospelDone?"on":""}" data-go="gospel"><span class="tick">✓</span><span class="t">📖 ${tl?"Ebanghelyo ngayon":"Today's Gospel"}</span><span class="m">2 min</span></button>
+      <button class="row ${did("examen")?"on":""}" data-go="night"><span class="tick">✓</span><span class="t">🌙 ${tl?"Examen at Pagsisisi":"Night Examen + Act of Contrition"}</span><span class="m">2 min</span></button>
+      <p class="note">${tl ? "May dagdag na oras? Isang dekada ng Rosaryo (3 min), ang Orasyon (2 min), o ang Chaplet ng Divine Mercy (7 min)."
+        : "More time? Add one decade of the Rosary (3 min), the Angelus (2 min), or the Divine Mercy Chaplet (7 min)."}</p>
+    </div>
+
+    ${sec("morning","☀️", tl?"Umaga":"Morning", tl?"Pag-aalay sa umaga · 1 min":"Morning Offering · 1 min", did("offering"), `
+      <p class="intro">${tl?"Ialay kay Hesus ang buong araw mo bago pa ito magsimula.":"Give your whole day to Jesus before it even begins."}</p>
+      ${ptext("sign")}${ptext("morningOffering")}
+      <div class="smalllabel">${tl?"Ngayong araw, sa tulong ng Diyos, ako ay…":"Today, with God's help, I will…"}</div>
+      <textarea data-key="resolution" placeholder="${tl?"…maging mas mapagpasensya kay nanay":"…be more patient at home"}"></textarea>
+      <details class="fold"><summary><span class="rlabel">${T(PRAYERS.guardianAngel.name)}</span></summary>${ptext("guardianAngel")}</details>
+      ${markBtn("offering", tl?"Nadasal ko":"I prayed it")}`)}
+
+    ${sec("noon","🔔", L.isEaster ? T(PRAYERS.reginaCaeli.name) : T(PRAYERS.angelus.name),
+      (tl?"Tanghali (o 6 AM / 6 PM)":"Noon (or 6 AM / 6 PM)") + " · 2 min", did("angelus"), `
+      <p class="intro">${L.isEaster
+        ? (tl?"Sa Panahon ng Pagkabuhay, ang Reyna ng Langit ang ipinapalit sa Orasyon.":"During the Easter season, the Regina Caeli replaces the Angelus.")
+        : (tl?"Inaalala natin ang sandaling nagkatawang-tao ang Diyos, kasama si Maria.":"We remember, with Mary, the moment God became man.")}</p>
+      ${ptext(noonKey)}
+      ${markBtn("angelus", tl?"Nadasal ko":"I prayed it")}`)}
+
+    ${sec("mercy","💗", tl?"Chaplet ng Divine Mercy":"Divine Mercy Chaplet", (tl?"3 PM, oras ng awa":"3 PM, the Hour of Mercy")+" · 7 min", did("chaplet"), `
+      <p class="intro">${tl?"Ang dasal na itinuro ni Hesus kay Santa Faustina, dinadasal gamit ang rosaryo. Ang Linggo ng Divine Mercy ay itinatag ni San Juan Pablo II para sa buong Simbahan."
+        :"The prayer Jesus taught St. Faustina, prayed on rosary beads. St. John Paul II established Divine Mercy Sunday for the whole Church."}</p>
+      <div id="guide-chaplet"></div>
+      ${guide && guide.kind === "chaplet" ? "" : `<button class="btn" data-start="chaplet">${tl?"Simulan ang Chaplet":"Start the Chaplet"}</button>`}
+      ${markBtn("chaplet", tl?"Nadasal ko":"I prayed it")}`)}
+
+    ${sec("rosary","📿", tl?"Ang Banal na Rosaryo":"The Holy Rosary", T(set.name) + (tl?" ngayon":" today"), did("rosary"), `
+      <p class="intro">${tl?"Kahit isang dekada lang ngayon (3 min) ay maganda na. Pumili ng misteryo:":"Even one decade today (3 min) is beautiful. Pick a mystery:"}</p>
+      <ul class="mlist">${set.list.map((m,i) => `<li><span>${ord[i]} ${tl?"Misteryo":"Mystery"}: ${T(m)}</span>
+        <button class="btn small ghost" data-decade="${i}">${tl?"Dasalin":"Pray"}</button></li>`).join("")}</ul>
+      <div id="guide-rosary"></div>
+      ${guide && guide.kind === "rosary" ? "" : `<button class="btn" data-start="rosary">${tl?"Dasalin ang buong Rosaryo (20 min)":"Pray the whole Rosary (20 min)"}</button>`}
+      ${markBtn("rosary", tl?"Nadasal ko":"I prayed it")}
+      <p class="note">${tl?"Ayon kay San Juan Pablo II (Rosarium Virginis Mariae 38): Lunes at Sabado, Tuwa · Martes at Biyernes, Hapis · Miyerkules at Linggo, Luwalhati · Huwebes, Liwanag."
+        :"Days follow St. John Paul II (Rosarium Virginis Mariae 38): Mon & Sat Joyful · Tue & Fri Sorrowful · Wed & Sun Glorious · Thu Luminous."}</p>`)}
+
+    ${sec("night","🌙", tl?"Gabi: Examen":"Night: Examen", tl?"Pagsusuri ng araw · 2–5 min":"Review of the day · 2–5 min", did("examen"), `
+      <ol class="steps">
+        <li>${tl?"Magpasalamat sa Diyos sa mga biyaya ngayong araw.":"Thank God for the gifts of today."}</li>
+        <li>${tl?"Hilingin sa Espiritu Santo na ipakita sa iyo ang iyong araw.":"Ask the Holy Spirit to show you your day."}</li>
+        <li>${tl?"Balikan ang araw: saan Siya naroon? saan ka nagkulang?":"Look back: where was He? where did you fall short?"}</li>
+        <li>${tl?"Humingi ng tawad, at dasalin ang Pagsisisi.":"Ask forgiveness, and pray the Act of Contrition."}</li>
+        <li>${tl?"Ihanda ang bukas kasama Siya.":"Look ahead to tomorrow with Him."}</li>
+      </ol>
+      <button class="btn ghost small" data-go="examen">${tl?"Isulat ang aking Examen →":"Write my Examen in my journal →"}</button>
+      <div class="smalllabel">${T(PRAYERS.contrition.name)}</div>${ptext("contrition")}
+      ${markBtn("examen", tl?"Nadasal ko":"I prayed it")}`)}
+
+    ${sec("sacraments","⛪", tl?"Mga Sakramento":"Sacraments",
+      confDays == null ? (tl?"Misa, Kumpisal, Adorasyon":"Mass, Confession, Adoration")
+        : (tl?`Huling kumpisal: ${confDays} araw na ang nakalipas`:`Last Confession: ${confDays === 0 ? "today" : confDays + " day" + (confDays===1?"":"s") + " ago"}`),
+      did("mass") || did("confession") || did("adoration"), `
+      <div class="smalllabel">${tl?"Ngayong araw ako ay…":"Today I…"}</div>
+      <div class="chips">
+        <button class="chip ${did("mass")?"on":""}" data-did="mass">⛪ ${tl?"Nagsimba":"Went to Mass"}</button>
+        <button class="chip ${did("confession")?"on":""}" data-did="confession">🕊️ ${tl?"Nangumpisal":"Went to Confession"}</button>
+        <button class="chip ${did("adoration")?"on":""}" data-did="adoration">✨ ${tl?"Dumalaw sa Santisimo":"Visited the Blessed Sacrament"}</button>
+      </div>
+      ${confDays != null && confDays > 30 ? `<p class="intro">${tl?"Matagal-tagal na rin. Maraming santo ang nagrekomenda ng buwanang kumpisal. Naghihintay ang awa ni Hesus. 💛":"It's been a while. Many saints recommended monthly Confession. Jesus' mercy is waiting for you. 💛"}</p>` : ""}
+      <p class="note" style="margin-top:4px">${tl?"Obligasyon: ikumpisal ang mabibigat na kasalanan kahit minsan sa isang taon (CCC 2042) · mag-ayuno nang 1 oras bago mangumunyon (Canon 919).":"Obligations: confess serious sins at least once a year (CCC 2042) · fast 1 hour before Holy Communion (Canon 919)."}</p>
+      <details class="fold"><summary><span class="rlabel">${tl?"Pagsusuri ng budhi":"Examination of conscience"}</span></summary>
+        <p class="intro">${tl?"Basahin nang dahan-dahan bago mangumpisal. Hindi ito para matakot ka, kundi para makita mo kung saan ka kailangang pagalingin ni Hesus.":"Read slowly before Confession. It's not to scare you, but to see where Jesus wants to heal you."}</p>
+        ${EXAMEN_CONSCIENCE.map(c => `<div class="cmd">${T(c.c)}</div><ul class="cq">${T(c.q).map(q => `<li>${q}</li>`).join("")}</ul>`).join("")}
+      </details>
+      <details class="fold"><summary><span class="rlabel">${tl?"Paano mangumpisal":"How to go to Confession"}</span></summary>
+        <ol class="steps">${T(HOW_TO_CONFESS).map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+      </details>`)}
+
+    ${sec("faith","📚", tl?"Kilalanin ang pananampalataya":"Know your faith", T(topic.title) + " · 1 min", false, `
+      <div class="topic">
+        <div class="pl" style="margin-top:10px">${T(PILLARS[topic.pillar])}</div>
+        <h3>${T(topic.title)}</h3>
+        <p>${T(topic.text)}</p>
+        <div class="note">${tl?"Basahin ang opisyal na teksto":"Read the official text"}: <a href="${CCC_URL}" target="_blank" rel="noopener">Catechism ¶ ${topic.ccc}</a> (vatican.va)</div>
+      </div>`)}
+
+    ${sec("library","🕯️", tl?"Mga dasal":"Prayer book", tl?"Lahat ng pangunahing dasal":"All the basic prayers", false,
+      LIBRARY.map(k => `<details class="fold"><summary><span class="rlabel">${T(PRAYERS[k].name)}</span></summary>${ptext(k)}</details>`).join(""))}
+
+    <p class="note" style="text-align:center">${tl?"Mga panalangin at turo mula sa Simbahang Katolika. Para sa mga personal na tanong, kausapin ang isang pari.":"Prayers and teaching from the Catholic Church. For personal questions, talk to a priest."}</p>
+  `;
+  const r = document.querySelector('#prayRoot textarea[data-key="resolution"]');
+  if (r) { r.value = (entries[current]||{}).resolution || ""; autoGrow(r); }
+  renderGuide();
+}
+
+$("prayRoot").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return;
+  if (b.dataset.did) return setDid(b.dataset.did, !did(b.dataset.did));
+  if (b.parentElement && b.parentElement.id === "prayLang") return setLang(b.dataset.v);
+  if (b.dataset.go) {
+    const go = b.dataset.go;
+    if (go === "gospel") { show("Today"); $("bibleCard").scrollIntoView({behavior:"smooth"}); return; }
+    if (go === "examen") { show("Today"); $("prompts").scrollIntoView({behavior:"smooth"}); return; }
+    const el = $("sec-" + go); if (el) { el.open = true; el.scrollIntoView({behavior:"smooth"}); }
+    return;
+  }
+  if (b.dataset.start === "chaplet") return startGuide("chaplet", chapletSteps());
+  if (b.dataset.start === "rosary") return startGuide("rosary", rosarySteps(ROSARY_DAYS[fromKey(current).getDay()]));
+  if (b.dataset.decade != null) return startGuide("rosary", rosarySteps(ROSARY_DAYS[fromKey(current).getDay()], +b.dataset.decade));
+  if (b.dataset.g === "next") { if (guide.i < guide.frames.length - 1) { guide.i++; renderGuide(); } else finishGuide(); return; }
+  if (b.dataset.g === "back") { if (guide.i > 0) { guide.i--; renderGuide(); } return; }
+  if (b.dataset.g === "stop") { guide = null; renderPray(); return; }
+});
+
+// Guided prayer (Rosary / Chaplet): one prayer at a time, with beads
+function startGuide(kind, steps){
+  const frames = steps.flatMap(s => s.mystery ? [s] : Array.from({length:s.n}, (_, r) => ({ key:s.key, r, n:s.n, note:s.note })));
+  guide = { kind, frames, i: 0 };
+  renderPray();
+  const secEl = $("sec-" + (kind === "chaplet" ? "mercy" : kind)); if (secEl) secEl.open = true;
+  const el = $("guide-" + kind); if (el) el.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function renderGuide(){
+  if (!guide) return;
+  const box = $("guide-" + guide.kind); if (!box) return;
+  const f = guide.frames[guide.i], tl = lang === "tl";
+  const ord = tl ? ["Unang","Ikalawang","Ikatlong","Ikaapat","Ikalimang"] : ["1st","2nd","3rd","4th","5th"];
+  let inner;
+  if (f.mystery) {
+    const set = MYSTERIES[f.set];
+    inner = `<div class="gn">${ord[f.i]} ${tl ? T(set.name).replace("Mga Misteryo","Misteryo") : T(set.name).replace("Mysteries","Mystery")}</div>
+      <div class="myst">${T(set.list[f.i])}</div>
+      <div class="gn" style="text-align:center">${tl?"Pagnilayan sandali ang misteryong ito.":"Pause and picture this moment in Jesus' life."}</div>`;
+  } else {
+    const p = PRAYERS[f.key];
+    inner = `<p class="gt">${T(p.name)}${f.n > 1 ? ` · ${f.r+1} / ${f.n}` : ""}</p>
+      ${f.note ? `<div class="gn">${T(f.note)}</div>` : ""}
+      ${f.n > 1 ? `<div class="beads">${Array.from({length:f.n},(_,j)=>`<i class="${j<=f.r?"on":""}"></i>`).join("")}</div>` : ""}
+      <div class="prayertext">${esc(T(p))}</div>`;
+  }
+  const last = guide.i === guide.frames.length - 1;
+  box.innerHTML = `<div class="guide">
+    <div class="prog"><i style="width:${Math.round((guide.i+1)/guide.frames.length*100)}%"></i></div>
+    ${inner}
+    <div class="ctl">
+      <button class="btn ghost small" data-g="back" ${guide.i===0?"disabled":""}>‹</button>
+      <button class="btn next" data-g="next">${last ? "Amen ♡" : (tl?"Susunod ›":"Next ›")}</button>
+      <button class="btn ghost small" data-g="stop" title="Stop">✕</button>
+    </div></div>`;
+}
+function finishGuide(){ const k = guide.kind; guide = null; setDid(k, true); }
+
+// ---------- Language / settings ----------
+function setLang(v){
+  lang = v; localStorage.setItem("myJournal.lang", v);
+  buildPrompts();
+  const e = entries[current] || {};
+  areas().forEach(t => { t.value = e[t.dataset.key] || ""; autoGrow(t); });
+  applyI18n();
+  renderDoneButtons(); renderBand(); renderStreak();
+  $("dateLabel").textContent = dateLabel(fromKey(current), current === todayKey());
+  $("bibleTitle").textContent = U(current === todayKey() ? "todayReading" : "dayReading");
+  if (rcache[current]) showReadings(rcache[current]);
+  if (!$("viewPray").classList.contains("hidden")) renderPray();
+  if (!$("viewPast").classList.contains("hidden")) renderPast();
+  renderSettings();
+}
+function applyTheme(){
+  let t = localStorage.getItem("myJournal.theme") || "auto";
+  if (t === "auto") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]').content = t === "dark" ? "#1c1916" : "#f9faf5";
+  $("quickTheme").textContent = t === "dark" ? "☀️" : "🌙";
+  $("quickTheme").title = t === "dark" ? (lang === "tl" ? "Maliwanag na mode" : "Light mode") : (lang === "tl" ? "Night mode" : "Night mode");
+}
+// One-tap switches at the top of the app
+$("quickTheme").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  localStorage.setItem("myJournal.theme", next); applyTheme(); renderSettings();
+};
+$("quickLang").onclick = () => setLang(lang === "tl" ? "en" : "tl");
+matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", applyTheme);
+function renderSettings(){
+  const mark = (id, v) => $(id).querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  mark("setTheme", localStorage.getItem("myJournal.theme") || "auto");
+  mark("setSize", localStorage.getItem("myJournal.size") || "m");
+  mark("setLang", lang);
+  const n = Object.keys(entries).length;
+  $("countInfo").textContent = lang === "tl" ? `May ${n} entry ka na naka-save.` : `You have ${n} journal entr${n===1?"y":"ies"} saved.`;
+  const last = +localStorage.getItem("myJournal.lastBackup");
+  $("lastBackupInfo").textContent = last ? `${U("lastBackup")}: ${new Date(last).toLocaleDateString(LOC(),{month:"long",day:"numeric",year:"numeric"})}` : U("noBackup");
+}
+$("setTheme").onclick = e => { const v = e.target.dataset.v; if (!v) return; localStorage.setItem("myJournal.theme", v); applyTheme(); renderSettings(); };
+$("setSize").onclick = e => { const v = e.target.dataset.v; if (!v) return; localStorage.setItem("myJournal.size", v); document.documentElement.dataset.size = v; renderSettings(); };
+$("setLang").onclick = e => { const v = e.target.dataset.v; if (v) setLang(v); };
+
+// ---------- Past entries: search + graces ----------
+let pastMode = "all";
+$("modeAll").onclick = () => { pastMode = "all"; $("modeAll").classList.add("on"); $("modeGrace").classList.remove("on"); renderPast(); };
+$("modeGrace").onclick = () => { pastMode = "grace"; $("modeGrace").classList.add("on"); $("modeAll").classList.remove("on"); renderPast(); };
+$("pastSearch").oninput = () => renderPast();
+const DID_NAMES = { offering:{en:"Morning Offering",tl:"Pag-aalay"}, gospel:{en:"Gospel",tl:"Ebanghelyo"}, angelus:{en:"Angelus",tl:"Orasyon"},
+  chaplet:{en:"Chaplet",tl:"Chaplet"}, rosary:{en:"Rosary",tl:"Rosaryo"}, examen:{en:"Examen",tl:"Examen"},
+  mass:{en:"Mass",tl:"Misa"}, confession:{en:"Confession",tl:"Kumpisal"}, adoration:{en:"Adoration",tl:"Adorasyon"} };
+function highlight(text, q){
+  const s = esc(text); if (!q) return s;
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"), "gi");
+  return s.replace(re, m => `<mark>${m}</mark>`);
+}
+function renderPast(){
+  const q = $("pastSearch").value.trim();
+  const ql = q.toLowerCase();
+  const textOf = e => Object.entries(e).filter(([k]) => k !== "did" && k !== "updated").map(([,v]) => String(v)).join("\n");
+  let keys = Object.keys(entries).filter(k => hasContent(entries[k])).sort().reverse();
+  if (pastMode === "grace") keys = keys.filter(k => (entries[k].god || "").trim());
+  if (ql) keys = keys.filter(k => (pastMode === "grace" ? entries[k].god : textOf(entries[k])).toLowerCase().includes(ql));
+  if (!keys.length) {
+    $("pastList").innerHTML = `<p class="foot">${ql ? U("nothingFound") + " “" + esc(q) + "”." :
+      pastMode === "grace" ? U("gracesEmpty") : U("noEntries")}</p>`;
+    return;
+  }
+  const groups = {};
+  keys.forEach(k => (groups[k.slice(0,7)] = groups[k.slice(0,7)] || []).push(k));
+  $("pastList").innerHTML = (pastMode === "grace" ? `<p class="intro narrow" style="text-align:center">${U("gracesIntro")}</p>` : "") +
+    Object.entries(groups).map(([ym, ks]) => {
+    const monthName = fromKey(ym + "-01").toLocaleDateString(LOC(), {month:"long", year:"numeric"});
+    if (pastMode === "grace") return `<div class="narrow"><div class="month">${monthName} · ${ks.length} ${U(ks.length===1?"grace1":"graceN")}</div>` +
+      ks.map(k => `<div class="grace" data-k="${k}"><div class="d">${fromKey(k).toLocaleDateString(LOC(),{weekday:"long",month:"long",day:"numeric"})}</div>
+        <p>${highlight(entries[k].god.trim(), q)}</p></div>`).join("") + `</div>`;
+    return `<div class="month">${monthName}</div><div class="tiles">` + ks.map(k => {
+      const e = entries[k], d = fromKey(k);
+      let first = PROMPTS.map(p => e[p[0]]).find(v => v && v.trim()) || e.gospel || e.resolution || e.lectio_pray || "";
+      if (ql) { const all = textOf(e), i = all.toLowerCase().indexOf(ql); first = all.slice(Math.max(0, i - 40), i + 140); }
+      const prayed = Object.keys(e.did || {}).filter(x => e.did[x]).map(x => DID_NAMES[x] ? T(DID_NAMES[x]) : x);
+      if (!first.trim() && prayed.length) first = "🙏 " + prayed.join(", ");
+      const dots = PROMPTS.map(p => `<span class="dot${e[p[0]] && e[p[0]].trim() ? " on" : ""}"></span>`).join("");
+      return `<div class="tile" data-k="${k}" title="${U("openEntry")}">
+        <div class="dn">${d.getDate()}</div>
+        <div class="wd">${d.toLocaleDateString(LOC(),{weekday:"long"})}</div>
+        <p>${highlight(first.slice(0,180), q)}</p>
+        <div class="dots">${dots}${e.gospel && e.gospel.trim() ? "&nbsp;📖" : ""}${prayed.length ? "&nbsp;🙏" : ""}</div>
+      </div>`;
+    }).join("") + `</div>`;
+  }).join("");
+  document.querySelectorAll(".tile, .grace").forEach(el => el.onclick = () => { current = el.dataset.k; show("Today"); window.scrollTo(0,0); });
+}
+
+// ---------- Daily readings + reflection (dailygospel.org feed, same USCCB texts) ----------
+const RSTORE = "myJournal.readings.v1";
+let rcache = {};
+try { rcache = JSON.parse(localStorage.getItem(RSTORE)) || {}; } catch { rcache = {}; }
+const FEED = "https://feed.evangelizo.org/v2/reader.php";
+
+function clean(html){
+  const withBreaks = String(html || "").replace(/\s*\r?\n\s*/g, " ").replace(/<br\s*\/?>\s*/gi, "\n").replace(/<\/p>/gi, "\n\n").replace(/<[^>]*>/g, "");
+  const t = document.createElement("textarea"); t.innerHTML = withBreaks;
+  return t.value.split("\n")
+    .filter(l => !/copyright\s*©|subscribe here|dailygospel\.org/i.test(l))
+    .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+async function feed(date, params){
+  const r = await fetch(`${FEED}?date=${date}&lang=AM&${params}`);
+  if (!r.ok) throw new Error("feed " + r.status);
+  return clean(await r.text());
+}
+async function fetchSaints(key){
+  try {
+    const r = await fetch(`${FEED}?date=${key.replace(/-/g,"")}&lang=AM&type=saint`);
+    if (!r.ok) return [];
+    const raw = (await r.text()).replace(/<a[^>]*>([\s\S]*?)<\/a>/gi, "\n$1\n").replace(/<[^>]*>/g, "\n");
+    const t = document.createElement("textarea"); t.innerHTML = raw;
+    return t.value.split("\n").map(s => s.trim()).filter(Boolean);
+  } catch { return []; }
+}
+async function fetchReadings(key){
+  const date = key.replace(/-/g, "");
+  const parts = [["FR","First Reading"],["PS","Responsorial Psalm"],["SR","Second Reading"],["GSP","Gospel"]];
+  const [saints, day, cTitle, cAuthor, cSource, comment, ...rest] = await Promise.all([
+    fetchSaints(key),
+    feed(date,"type=liturgic_t"), feed(date,"type=comment_t"), feed(date,"type=comment_a"),
+    feed(date,"type=comment_s"), feed(date,"type=comment"),
+    ...parts.flatMap(([c]) => [feed(date,`type=reading_lt&content=${c}`), feed(date,`type=reading&content=${c}`)])
+  ]);
+  const readings = parts.map(([c,label],i) => ({ label, ref: rest[i*2], text: rest[i*2+1] })).filter(r => r.text);
+  if (!readings.length) throw new Error("no readings");
+  return { day, saints, readings, reflection: { title: cTitle, author: cAuthor, source: cSource, text: comment } };
+}
+function shortOf(text, max = 380){
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("? "), cut.lastIndexOf("! "), cut.lastIndexOf("\n"));
+  return (end > 150 ? cut.slice(0, end + 1) : cut.replace(/\s+\S*$/, "")) + " …";
+}
+function showReadings(data){
+  $("liturgic").textContent = data.day || "";
+  $("readings").innerHTML = data.readings.map(r => `
+    <details class="reading" open>
+      <summary><span><span class="rlabel">${U(r.label)}</span><span class="rref">${esc(r.ref)}</span></span></summary>
+      <div class="rtext">${esc(r.text)}</div>
+    </details>`).join("");
+  const rf = data.reflection;
+  if (rf && rf.text) {
+    $("refl").classList.remove("hidden");
+    $("reflTitle").textContent = rf.title || "";
+    const short = shortOf(rf.text);
+    $("reflShort").textContent = short;
+    $("reflFull").textContent = rf.text;
+    $("reflShort").classList.remove("hidden"); $("reflFull").classList.add("hidden");
+    $("reflMore").classList.toggle("hidden", short === rf.text);
+    $("reflMore").textContent = U("readFull");
+    $("reflBy").textContent = [rf.author, rf.source].filter(Boolean).join(" · ");
+  } else $("refl").classList.add("hidden");
+  renderBand();
+}
+$("reflMore").onclick = () => {
+  const full = $("reflFull").classList.toggle("hidden") === false;
+  $("reflShort").classList.toggle("hidden", full);
+  $("reflMore").textContent = U(full ? "showLess" : "readFull");
+};
+const saveRcache = () => { try { localStorage.setItem(RSTORE, JSON.stringify(rcache)); } catch {} };
+let loadingFor = null;
+async function loadReadings(key){
+  loadingFor = key;
+  if (rcache[key]) {
+    showReadings(rcache[key]);
+    if (!rcache[key].saints) fetchSaints(key).then(s => { rcache[key].saints = s; saveRcache(); if (current === key) renderBand(); });
+    return;
+  }
+  $("liturgic").textContent = ""; $("refl").classList.add("hidden");
+  $("readings").innerHTML = `<p class="hint" style="margin:8px 0">${U("loading")}</p>`;
+  try {
+    const data = await fetchReadings(key);
+    rcache[key] = data;
+    Object.keys(rcache).sort().slice(0, -60).forEach(k => delete rcache[k]); // keep the last 60 days offline
+    saveRcache();
+    if (loadingFor === key) showReadings(data);
+  } catch {
+    if (loadingFor !== key) return;
+    $("readings").innerHTML = `<p class="hint" style="margin:8px 0">${U("loadFail")}
+      <button class="linkbtn" id="retryR">${U("tryAgain")}</button></p>`;
+    $("retryR").onclick = () => loadReadings(key);
+  }
+}
+
+// ---------- Backup ----------
+$("exportBtn").onclick = async () => {
+  const name = `journal-backup-${todayKey()}.json`;
+  const blob = new Blob([JSON.stringify({app:"my-journal", version:2, exported:new Date().toISOString(), entries}, null, 2)], {type:"application/json"});
+  const done = () => { localStorage.setItem("myJournal.lastBackup", Date.now()); renderNudge(); renderSettings(); };
+  try {
+    const file = new File([blob], name, {type:"application/json"});
+    if (navigator.canShare && navigator.canShare({files:[file]}) && /iPhone|iPad|Android/i.test(navigator.userAgent)) {
+      await navigator.share({files:[file], title:"Journal backup"}); done(); return;
+    }
+  } catch (err) { if (err && err.name === "AbortError") return; }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  done();
+};
+$("importFile").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text());
+    const incoming = data.entries || data;
+    let added = 0;
+    for (const [k,v] of Object.entries(incoming)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || typeof v !== "object") continue;
+      const mine = entries[k];
+      if (!mine || (v.updated || "") > (mine.updated || "")) { entries[k] = v; added++; }
+    }
+    persist(); show("More");
+    alert(`Restored ${added} entr${added===1?"y":"ies"}.`);
+  } catch { alert("That file doesn't look like a journal backup."); }
+  e.target.value = "";
+};
+
+// Roll over to the new day if the app is left open past midnight
+let lastToday = todayKey();
+setInterval(() => { const t = todayKey(); if (t !== lastToday) { if (current === lastToday) current = t; lastToday = t; render(); } }, 60000);
+
+applyI18n();
+applyTheme();
+buildPrompts();
+render();
+
+// Works offline once installed (only when opened from a website, not as a local file)
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
